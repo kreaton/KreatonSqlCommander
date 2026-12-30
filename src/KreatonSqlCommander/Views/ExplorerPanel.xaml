@@ -1,0 +1,14 @@
+<UserControl x:Class="KreatonSqlCommander.Views.ExplorerPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:KreatonSqlCommander.Controls">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Height="38" Margin="12,0,6,0">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Click="Refresh_Click" ToolTip="Refresh"><c:Icon Kind="refresh"/></Button>
+            <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Click="Add_Click" ToolTip="New connection"><c:Icon Kind="plus"/></Button>
+            <TextBlock Style="{StaticResource Heading}" Text="Explorer" VerticalAlignment="Center"/>
+        </DockPanel>
+        <TextBox x:Name="Filter" DockPanel.Dock="Top" Margin="8,0,8,6" Tag="Filter tables" TextChanged="Filter_Changed"/>
+        <Grid>
+            <TreeView x:Name="Tree" Padding="4,0,0,8" PreviewMouseLeftButtonDown="Tree_LeftDown" PreviewMouseRightButtonDown="Tree_RightDown" ScrollViewer.HorizontalScrollBarVisibility="Auto" KeyDown="Tree_KeyDown" SelectedItemChanged="Tree_Selected"/>
+            <TextBlock x:Name="Empty" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="14,10" VerticalAlignment="Top" Text="No connections yet. Use + to add one."/>
+        </Grid>
+    </DockPanel>
+</UserControl>
