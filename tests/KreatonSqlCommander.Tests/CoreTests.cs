@@ -203,6 +203,53 @@ public class CoreTests : IDisposable
         Assert.False(new TableEditor(s, schema.Database, schema.Find("order_totals")!).CanEdit);
     }
 
+    [Theory, MemberData(nameof(Kinds))]
+    public async Task Saving_again_does_not_repeat_the_changes(DbKind kind)
+    {
+        await using var s = await SampleAsync(kind);
+        var schema = await s.GetSchemaAsync();
+        var e = new TableEditor(s, schema.Database, schema.Find("customers")!);
+        var page = await e.LoadAsync(null, "id", false, 100, 0);
+        int before = page.Rows.Count;
+        var changed = page.Rows[0];
+        changed.Set(1, "First");
+        var add = EditRow.New(page.Columns.Count);
+        add.Set(1, "New one"); add.Set(5, "2026-07-01");
+        Assert.Equal(2, await e.SaveAsync([changed, add]));
+
+        // A mistake in the filter: the table cannot be read again, so the same rows stay on screen
+        await Assert.ThrowsAnyAsync<Exception>(() => e.LoadAsync("nmae = 'x'", null, false, 100, 0));
+        Assert.Equal(RowState.Unchanged, changed.State);
+        Assert.Equal(RowState.Unchanged, add.State);
+        Assert.Equal(0, await e.SaveAsync([changed, add]));
+        Assert.Equal(before + 1, await e.CountAsync(null));
+
+        // The saved value is the new original
+        changed.Set(1, "Second");
+        changed.Revert();
+        Assert.Equal("First", changed.Values[1]);
+
+        // The database chose the id of the new row, so it must be read before the row can be changed
+        add.Set(1, "Changed");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => e.SaveAsync([add]));
+    }
+
+    [Theory, MemberData(nameof(Kinds))]
+    public async Task Rows_stay_unsaved_when_saving_fails(DbKind kind)
+    {
+        await using var s = await SampleAsync(kind);
+        var schema = await s.GetSchemaAsync();
+        var e = new TableEditor(s, schema.Database, schema.Find("customers")!);
+        var page = await e.LoadAsync(null, "id", false, 2, 0);
+        page.Rows[0].Set(1, "First");
+        page.Rows[1].Set(1, null); // NOT NULL
+        await Assert.ThrowsAnyAsync<Exception>(() => e.SaveAsync(page.Rows));
+        Assert.All(page.Rows, r => Assert.Equal(RowState.Modified, r.State));
+        page.Rows[1].Revert();
+        Assert.Equal(1, await e.SaveAsync(page.Rows));
+        Assert.Equal("First", (await e.LoadAsync(null, "id", false, 1, 0)).Rows[0].Values[1]);
+    }
+
     [Fact]
     public async Task Sqlite_without_key_uses_rowid()
     {
@@ -214,6 +261,14 @@ public class CoreTests : IDisposable
         page.Rows[1].Set(0, "y");
         await e.SaveAsync(page.Rows);
         Assert.Equal(["x", "y"], (await e.LoadAsync(null, null, false, 10, 0)).Rows.Select(r => r.Values[0]));
+
+        var add = EditRow.New(1);
+        add.Set(0, "z");
+        await e.SaveAsync([add]);
+        Assert.Equal(0, await e.SaveAsync([add]));
+        add.Set(0, "zz");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => e.SaveAsync([add]));
+        Assert.Equal(3, await e.CountAsync(null));
     }
 
     // ---- completion

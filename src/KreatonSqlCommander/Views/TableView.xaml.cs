@@ -16,7 +16,7 @@ public partial class TableView : DocumentView
     TableEditor? _editor;
     int _offset;
     string? _sort;
-    bool _descending, _busy;
+    bool _descending, _busy, _saving;
     string _where = "";
 
     public string TableName => _table.Name;
@@ -165,13 +165,27 @@ public partial class TableView : DocumentView
 
     async Task<bool> SaveAsync(bool reload)
     {
+        if (_saving) return false; // a second Ctrl+S would save the same rows twice
         Commit();
-        var rows = Dirty.Select(r => r.Edit!).ToList();
+        var rows = Dirty.ToList();
         if (rows.Count == 0 || _editor is null) return true;
+        _saving = true;
         Busy.Visibility = Visibility.Visible;
-        try { await _editor.SaveAsync(rows); }
+        Grid.IsReadOnly = true;
+        EditBar.IsEnabled = false;
+        try { await _editor.SaveAsync(rows.Select(r => r.Edit!)); }
         catch (Exception e) { Msg.Error(e, "Nothing was saved"); return false; }
-        finally { Busy.Visibility = Visibility.Collapsed; }
+        finally
+        {
+            _saving = false;
+            Busy.Visibility = Visibility.Collapsed;
+            // The connection may have been closed in the meantime
+            EditBar.IsEnabled = _session is { IsOpen: true };
+            Grid.IsReadOnly = !(EditBar.IsEnabled && _editor.CanEdit);
+        }
+        // Show the rows as saved now, because reading the table again can fail
+        foreach (var r in rows) if (r.State == RowState.Deleted) Grid.Rows.Remove(r); else r.Refresh();
+        UpdateState();
         if (reload) await LoadAsync(false);
         return true;
     }
@@ -253,10 +267,11 @@ public partial class TableView : DocumentView
     async void Next_Click(object s, RoutedEventArgs e) { if (await SettleAsync()) { _offset += PageSize; await LoadAsync(false); } }
     async void Where_KeyDown(object s, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter || !await SettleAsync()) return;
+        if (e.Key != Key.Enter) return;
         var text = Where.Text.Trim();
         // Only one condition: a semicolon outside quotes would start another statement
         if (Core.Sql.SqlLexer.Tokenize(text, Kind).Any(t => t.IsSymbol(';'))) { Msg.Info("Write only a condition here, without a semicolon."); return; }
+        if (!await SettleAsync()) return;
         _where = text; _offset = 0;
         await LoadAsync(false);
     }

@@ -12,7 +12,7 @@ public sealed class EditRow
     public required bool[] Touched { get; init; }
     /// <summary>rowid of the row when a SQLite table has no primary key.</summary>
     public object? RowId { get; init; }
-    public bool IsNew { get; init; }
+    public bool IsNew { get; private set; }
     public bool IsDeleted { get; set; }
 
     public RowState State => IsDeleted ? RowState.Deleted : IsNew ? RowState.Added : Touched.Any(t => t) ? RowState.Modified : RowState.Unchanged;
@@ -33,6 +33,14 @@ public sealed class EditRow
         Array.Copy(Original, Values, Values.Length);
         Array.Clear(Touched);
         IsDeleted = false;
+    }
+
+    /// <summary>Called when the row is saved, so that saving again does not repeat the change.</summary>
+    internal void Accept()
+    {
+        Array.Copy(Values, Original, Values.Length);
+        Array.Clear(Touched);
+        IsNew = false;
     }
 }
 
@@ -113,11 +121,11 @@ public sealed class TableEditor(DbSession session, string database, TableInfo ta
 
         string Where()
         {
-            if (UsesRowId) return "rowid = " + P(row.RowId);
+            if (UsesRowId) return "rowid = " + P(row.RowId ?? throw new InvalidOperationException("This row was just added. Refresh the table before you change it again."));
             return string.Join(" AND ", KeyColumns.Select(k =>
             {
                 int i = table.Columns.FindIndex(c => c.Name == k);
-                if (row.Original[i] is null) throw new InvalidOperationException($"Column {k} is NULL in this row, so the row cannot be identified.");
+                if (row.Original[i] is null) throw new InvalidOperationException($"Column {k} is NULL in this row, so the row cannot be identified. If the row was just added, refresh the table first.");
                 return $"{Q(k)} = {P(row.Original[i])}";
             }));
         }
@@ -147,13 +155,17 @@ public sealed class TableEditor(DbSession session, string database, TableInfo ta
     string Fill(string sql, List<object?> args) => System.Text.RegularExpressions.Regex.Replace(sql, @"@p(\d+)", m =>
         int.TryParse(m.Groups[1].Value, out int i) && i < args.Count ? SqlText.Literal(Kind, args[i]) : m.Value) + ";";
 
-    public Task<int> SaveAsync(IEnumerable<EditRow> rows, CancellationToken ct = default)
+    /// <summary>
+    /// Saves all changes or none. Saved rows then count as unchanged; deleted rows stay marked, for the caller to remove.
+    /// The rows must not be edited until the task is done.
+    /// </summary>
+    public async Task<int> SaveAsync(IEnumerable<EditRow> rows, CancellationToken ct = default)
     {
+        var changed = rows.Where(r => r.State != RowState.Unchanged).ToList();
         // Deletes first, then updates, then inserts: frees unique values before they are used again.
-        var commands = rows.Where(r => r.State != RowState.Unchanged)
-            .OrderBy(r => r.State switch { RowState.Deleted => 0, RowState.Modified => 1, _ => 2 })
+        var commands = changed.OrderBy(r => r.State switch { RowState.Deleted => 0, RowState.Modified => 1, _ => 2 })
             .Select(BuildCommand).OfType<EditCommand>().ToList();
-        return session.UseAsync(async conn =>
+        int saved = await session.UseAsync(async conn =>
         {
             await using var tx = await conn.BeginTransactionAsync(ct);
             foreach (var c in commands)
@@ -174,5 +186,7 @@ public sealed class TableEditor(DbSession session, string database, TableInfo ta
             await tx.CommitAsync(ct);
             return commands.Count;
         }, ct);
+        foreach (var r in changed) r.Accept();
+        return saved;
     }
 }
