@@ -7,8 +7,14 @@
         <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition/><RowDefinition Height="26"/></Grid.RowDefinitions>
 
         <!-- Title bar with the menu -->
-        <DockPanel Background="{DynamicResource Bg.Panel}">
-            <Image Source="/app.png" Width="20" Height="20" Margin="11,0,7,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <DockPanel x:Name="TitleBar">
+            <!-- The teal of the app icon, with white on it in both themes. Fg is left alone, because the menus that drop down use it. -->
+            <DockPanel.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#18625C"/><GradientStop Color="#1D8074" Offset="1"/></LinearGradientBrush></DockPanel.Background>
+            <DockPanel.Resources>
+                <Style x:Key="BarTool" TargetType="Button" BasedOn="{StaticResource Tool}"><Setter Property="Foreground" Value="White"/></Style>
+                <Style x:Key="BarCaption" TargetType="Button" BasedOn="{StaticResource Caption}"><Setter Property="Foreground" Value="White"/></Style>
+            </DockPanel.Resources>
+            <Border Width="22" Height="22" Margin="10,0,6,0" CornerRadius="5" BorderBrush="#B3FFFFFF" BorderThickness="1"><Image Source="/app.png" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
             <Menu x:Name="MainMenu" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
                 <MenuItem Header="_File">
                     <MenuItem Header="New _connection…" Click="NewConnection_Click"><MenuItem.Icon><c:Icon Kind="database"/></MenuItem.Icon></MenuItem>
@@ -67,18 +73,21 @@
                 </MenuItem>
             </Menu>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Style="{StaticResource Caption}" Click="Minimize_Click" ToolTip="Minimize"><c:Icon Kind="minus" Width="13" Height="13"/></Button>
-                <Button Style="{StaticResource Caption}" Click="Maximize_Click" ToolTip="Maximize or restore"><c:Icon x:Name="MaxIcon" Kind="maximize" Width="13" Height="13"/></Button>
-                <Button Style="{StaticResource Caption}" Click="Exit_Click" Tag="close" ToolTip="Close"><c:Icon Kind="close" Width="14" Height="14"/></Button>
+                <StackPanel.Resources><SolidColorBrush x:Key="Bg.Hover" Color="#33FFFFFF"/><SolidColorBrush x:Key="Bg.Pressed" Color="#4DFFFFFF"/><SolidColorBrush x:Key="Fg.Disabled" Color="#99FFFFFF"/></StackPanel.Resources>
+                <Button Style="{StaticResource BarCaption}" Click="Minimize_Click" ToolTip="Minimize"><c:Icon Kind="minus" Width="13" Height="13"/></Button>
+                <Button Style="{StaticResource BarCaption}" Click="Maximize_Click" ToolTip="Maximize or restore"><c:Icon x:Name="MaxIcon" Kind="maximize" Width="13" Height="13"/></Button>
+                <Button Style="{StaticResource BarCaption}" Click="Exit_Click" Tag="close" ToolTip="Close"><c:Icon Kind="close" Width="14" Height="14"/></Button>
             </StackPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,14,0" WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Center">
-                <Button Style="{StaticResource Tool}" Command="k:Cmd.Run" ToolTip="Run (F5)"><c:Icon Kind="play" Foreground="{DynamicResource Run}"/></Button>
-                <Button Style="{StaticResource Tool}" Command="k:Cmd.Stop" ToolTip="Stop (Shift+F5)"><c:Icon Kind="stop" Foreground="{DynamicResource Danger}"/></Button>
-                <Border Style="{StaticResource VSep}"/>
-                <Button Style="{StaticResource Tool}" Click="Settings_Click" ToolTip="Settings"><c:Icon Kind="settings"/></Button>
+                <StackPanel.Resources><SolidColorBrush x:Key="Bg.Hover" Color="#33FFFFFF"/><SolidColorBrush x:Key="Bg.Pressed" Color="#4DFFFFFF"/><SolidColorBrush x:Key="Fg.Disabled" Color="#99FFFFFF"/></StackPanel.Resources>
+                <Button Style="{StaticResource BarTool}" Command="k:Cmd.Run" ToolTip="Run (F5)"><c:Icon Kind="play" Foreground="#FFC061"/></Button>
+                <Button Style="{StaticResource BarTool}" Command="k:Cmd.Stop" ToolTip="Stop (Shift+F5)"><c:Icon Kind="stop" Foreground="#FFC9C4"/></Button>
+                <Border Style="{StaticResource VSep}" Background="#66FFFFFF"/>
+                <Button Style="{StaticResource BarTool}" Click="Settings_Click" ToolTip="Settings"><c:Icon Kind="settings"/></Button>
             </StackPanel>
-            <Button x:Name="ConnectionButton" Style="{StaticResource Tool}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="10,0" MaxWidth="340" WindowChrome.IsHitTestVisibleInChrome="True" Click="ConnectionButton_Click" ToolTip="Connection of the open tab">
-                <StackPanel Orientation="Horizontal"><c:Icon Kind="database" Foreground="{DynamicResource Icon.Db}" Margin="0,0,7,0"/><TextBlock x:Name="ConnectionText" Text="No connection" TextTrimming="CharacterEllipsis" MaxWidth="260"/><c:Icon Kind="down" Width="9" Height="9" Margin="7,1,0,0" Foreground="{DynamicResource Fg.Muted}"/></StackPanel>
+            <Button x:Name="ConnectionButton" Style="{StaticResource BarTool}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="10,0" MaxWidth="340" WindowChrome.IsHitTestVisibleInChrome="True" Click="ConnectionButton_Click" ToolTip="Connection of the open tab">
+                <Button.Resources><SolidColorBrush x:Key="Bg.Hover" Color="#33FFFFFF"/><SolidColorBrush x:Key="Bg.Pressed" Color="#4DFFFFFF"/></Button.Resources>
+                <StackPanel Orientation="Horizontal"><c:Icon Kind="database" Foreground="White" Margin="0,0,7,0"/><TextBlock x:Name="ConnectionText" Text="No connection" TextTrimming="CharacterEllipsis" MaxWidth="260"/><c:Icon Kind="down" Width="9" Height="9" Margin="7,1,0,0" Foreground="White"/></StackPanel>
             </Button>
         </DockPanel>
 

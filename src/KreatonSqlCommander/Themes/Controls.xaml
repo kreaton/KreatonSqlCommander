@@ -204,9 +204,12 @@
                 <Trigger Property="Role" Value="SubmenuHeader"><Setter TargetName="arrow" Property="Visibility" Value="Visible"/></Trigger>
                 <Trigger Property="IsChecked" Value="True"><Setter TargetName="tick" Property="Visibility" Value="Visible"/><Setter TargetName="icon" Property="Visibility" Value="Collapsed"/></Trigger>
                 <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Bg.Selected}"/></Trigger>
+                <MultiTrigger><MultiTrigger.Conditions><Condition Property="Role" Value="TopLevelHeader"/><Condition Property="IsHighlighted" Value="True"/></MultiTrigger.Conditions><Setter TargetName="b" Property="Background" Value="#33FFFFFF"/></MultiTrigger>
                 <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Fg.Disabled}"/><Setter TargetName="icon" Property="Opacity" Value="0.4"/><Setter TargetName="g" Property="Opacity" Value="0.6"/></Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
+        <!-- The titles stand on the coloured title bar -->
+        <Style.Triggers><Trigger Property="Role" Value="TopLevelHeader"><Setter Property="Foreground" Value="White"/></Trigger></Style.Triggers>
     </Style>
     <Style TargetType="ContextMenu">
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/><Setter Property="FontFamily" Value="{StaticResource UiFont}"/><Setter Property="FontSize" Value="13"/>
