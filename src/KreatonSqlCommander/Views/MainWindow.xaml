@@ -8,8 +8,8 @@
 
         <!-- Title bar with the menu -->
         <DockPanel x:Name="TitleBar">
-            <!-- The teal of the app icon, with white on it in both themes. Fg is left alone, because the menus that drop down use it. -->
-            <DockPanel.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#18625C"/><GradientStop Color="#1D8074" Offset="1"/></LinearGradientBrush></DockPanel.Background>
+            <!-- The blues of the app icon, with white on them in both themes. Fg is left alone, because the menus that drop down use it. -->
+            <DockPanel.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#183A5C"/><GradientStop Color="#1F78A6" Offset="1"/></LinearGradientBrush></DockPanel.Background>
             <DockPanel.Resources>
                 <Style x:Key="BarTool" TargetType="Button" BasedOn="{StaticResource Tool}"><Setter Property="Foreground" Value="White"/></Style>
                 <Style x:Key="BarCaption" TargetType="Button" BasedOn="{StaticResource Caption}"><Setter Property="Foreground" Value="White"/></Style>
