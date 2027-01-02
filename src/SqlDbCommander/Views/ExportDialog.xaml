@@ -1,0 +1,13 @@
+<c:DialogWindow x:Class="SqlDbCommander.Views.ExportDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:SqlDbCommander.Controls" xmlns:k="clr-namespace:SqlDbCommander" Title="Export" Width="440" SizeToContent="Height" ResizeMode="NoResize">
+    <StackPanel>
+        <Label Content="Rows"/><RadioButton x:Name="SelectionBox" GroupName="scope" Margin="0,2,0,7"/><RadioButton x:Name="AllBox" GroupName="scope" Margin="0,0,0,4"/>
+        <TextBlock x:Name="Cut" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed" Text="This result was cut at the row limit, so there are more rows in the database. Raise the limit in Settings and run the query again to export them all."/>
+        <Label Content="Format" Margin="0,12,0,0"/><ComboBox x:Name="FormatBox" SelectionChanged="Format_Changed"/>
+        <StackPanel x:Name="CsvPanel" Margin="0,12,0,0"><Label Content="Separator"/><ComboBox x:Name="DelimiterBox"/></StackPanel>
+        <CheckBox x:Name="CommaBox" Content="Decimal comma (1234,56)" Margin="0,10,0,0"/>
+        <CheckBox x:Name="HeaderBox" Content="Column names in the first row" IsChecked="True" Margin="0,10,0,0"/>
+        <StackPanel x:Name="NullPanel" Margin="0,12,0,0"><Label Content="Text for NULL"/><TextBox x:Name="NullBox"/></StackPanel>
+        <StackPanel x:Name="TablePanel" Margin="0,12,0,0"><Label Content="Table name in INSERT"/><TextBox x:Name="TableBox"/></StackPanel>
+        <DockPanel Margin="0,20,0,0"><Button x:Name="CopyButton" Content="Copy to clipboard" HorizontalAlignment="Left" Click="Copy_Click"/><StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Cancel" IsCancel="True" MinWidth="84"/><Button Style="{StaticResource Primary}" Content="Save file…" IsDefault="True" MinWidth="84" Margin="8,0,0,0" Click="Save_Click"/></StackPanel></DockPanel>
+    </StackPanel>
+</c:DialogWindow>

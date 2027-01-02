@@ -12,7 +12,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <MajorMinor>1.0</MajorMinor>
+    <MajorMinor>1.1</MajorMinor>
     <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
     <Version>$(MajorMinor).$(BuildNumber)</Version>
     <Authors>Per Hejndorf</Authors>

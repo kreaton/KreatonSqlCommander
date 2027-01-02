@@ -30,14 +30,14 @@ jobs:
 
       # A failing test stops the release. The tests that need a server ran in the job above.
       - name: Test
-        run: dotnet test tests/KreatonSqlCommander.Tests
+        run: dotnet test tests/SqlDbCommander.Tests
 
-      # Keep this version in step with the Velopack package in src/KreatonSqlCommander/KreatonSqlCommander.csproj.
+      # Keep this version in step with the Velopack package in src/SqlDbCommander/SqlDbCommander.csproj.
       - name: Install vpk
         run: dotnet tool install -g vpk --version 1.3.39-g8d2844f
 
       - name: Build, pack and publish
         shell: pwsh
-        run: ./src/KreatonSqlCommander/BuildRelease.ps1
+        run: ./src/SqlDbCommander/BuildRelease.ps1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

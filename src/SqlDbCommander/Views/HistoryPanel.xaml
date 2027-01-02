@@ -1,0 +1,9 @@
+<UserControl x:Class="SqlDbCommander.Views.HistoryPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:SqlDbCommander.Controls" xmlns:k="clr-namespace:SqlDbCommander">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Height="38" Margin="12,0,6,0"><Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Click="Clear_Click" ToolTip="Clear history"><c:Icon Kind="trash"/></Button><TextBlock Style="{StaticResource Heading}" Text="History" VerticalAlignment="Center"/></DockPanel>
+        <TextBox x:Name="Filter" DockPanel.Dock="Top" Margin="8,0,8,6" Tag="Search history" TextChanged="Filter_Changed"/>
+        <ListBox x:Name="List" MouseDoubleClick="List_DoubleClick" ToolTip="Double-click to open in a new tab" VirtualizingPanel.ScrollUnit="Pixel">
+            <ListBox.ItemTemplate><DataTemplate><StackPanel><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontFamily="{DynamicResource CodeFont}" FontSize="12"/><TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" FontSize="11.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

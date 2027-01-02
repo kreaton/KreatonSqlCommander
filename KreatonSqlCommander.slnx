@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="src/KreatonSqlCommander.Core/KreatonSqlCommander.Core.csproj" />
-  <Project Path="src/KreatonSqlCommander/KreatonSqlCommander.csproj" />
-  <Project Path="tests/KreatonSqlCommander.Tests/KreatonSqlCommander.Tests.csproj" />
-</Solution>

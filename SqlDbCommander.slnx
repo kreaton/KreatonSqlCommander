@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/SqlDbCommander.Core/SqlDbCommander.Core.csproj" />
+  <Project Path="src/SqlDbCommander/SqlDbCommander.csproj" />
+  <Project Path="tests/SqlDbCommander.Tests/SqlDbCommander.Tests.csproj" />
+</Solution>

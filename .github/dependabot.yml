@@ -4,9 +4,9 @@ version: 2
 updates:
   - package-ecosystem: "nuget"
     directories:
-      - "/src/KreatonSqlCommander"
-      - "/src/KreatonSqlCommander.Core"
-      - "/tests/KreatonSqlCommander.Tests"
+      - "/src/SqlDbCommander"
+      - "/src/SqlDbCommander.Core"
+      - "/tests/SqlDbCommander.Tests"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5

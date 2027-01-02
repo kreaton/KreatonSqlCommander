@@ -1,0 +1,36 @@
+<v:DocumentView x:Class="SqlDbCommander.Views.QueryView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:SqlDbCommander.Controls" xmlns:k="clr-namespace:SqlDbCommander" xmlns:v="clr-namespace:SqlDbCommander.Views">
+    <DockPanel Background="{DynamicResource Bg.Editor}">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Bg.Panel}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+            <DockPanel Margin="6,4">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <StackPanel x:Name="TransactionBar" Orientation="Horizontal" Visibility="Collapsed">
+                        <TextBlock Text="Transaction open" Foreground="{DynamicResource Warn}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <Button Style="{StaticResource Tool}" Command="k:Cmd.Commit" Content="Commit"/><Button Style="{StaticResource Tool}" Command="k:Cmd.Rollback" Content="Roll back"/><Border Style="{StaticResource VSep}"/>
+                    </StackPanel>
+                    <ComboBox x:Name="ConnectionBox" Width="150" MinHeight="26" ToolTip="Connection" SelectionChanged="Connection_Changed"/>
+                    <ComboBox x:Name="DatabaseBox" Width="140" MinHeight="26" Margin="6,0,0,0" ToolTip="Database" SelectionChanged="Database_Changed" Visibility="Collapsed"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource Tool}" Command="k:Cmd.Run" ToolTip="Run the selection or the whole script (F5)"><c:Icon Kind="play" Foreground="{DynamicResource Run}"/></Button>
+                    <Button Style="{StaticResource Tool}" Command="k:Cmd.RunCurrent" ToolTip="Run the statement at the caret (Ctrl+Enter)"><c:Icon Kind="playline" Foreground="{DynamicResource Run}"/></Button>
+                    <Button Style="{StaticResource Tool}" Command="k:Cmd.Stop" ToolTip="Stop (Shift+F5)"><c:Icon Kind="stop" Foreground="{DynamicResource Danger}"/></Button>
+                    <Button Style="{StaticResource Tool}" Command="k:Cmd.Explain" ToolTip="Show the query plan (Ctrl+L)"><c:Icon Kind="plan"/></Button>
+                    <Border Style="{StaticResource VSep}"/>
+                    <Button Style="{StaticResource Tool}" Command="k:Cmd.Save" ToolTip="Save (Ctrl+S)"><c:Icon Kind="save"/></Button>
+                    <Button Style="{StaticResource Tool}" Command="k:Cmd.Builder" ToolTip="Query builder (Ctrl+Shift+Q)"><c:Icon Kind="builder"/></Button>
+                    <Button Style="{StaticResource Tool}" Command="k:Cmd.Export" ToolTip="Export the result (Ctrl+E)"><c:Icon Kind="export"/></Button>
+                    <Border Style="{StaticResource VSep}"/>
+                    <Button Style="{StaticResource Tool}" Command="k:Cmd.ClaudeComplete" ToolTip="Let Claude continue the SQL at the caret (Ctrl+Alt+Space)"><StackPanel Orientation="Horizontal"><c:Icon Kind="ai" Foreground="{DynamicResource Icon.Db}"/><TextBlock Text="Continue" Margin="6,0,2,0"/></StackPanel></Button>
+                    <Button Style="{StaticResource Tool}" Command="k:Cmd.AskExplain" ToolTip="Ask Claude to explain the SQL" Content="Explain"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition x:Name="EditorRow" Height="*" MinHeight="60"/><RowDefinition Height="Auto"/><RowDefinition x:Name="ResultRow" Height="0"/></Grid.RowDefinitions>
+            <c:SqlEditor x:Name="Editor"/>
+            <ProgressBar x:Name="Busy" VerticalAlignment="Bottom" Visibility="Collapsed"/>
+            <GridSplitter x:Name="Split" Grid.Row="1" Height="3" Visibility="Collapsed"/>
+            <TabControl x:Name="Results" Grid.Row="2" SelectionChanged="Results_Changed"/>
+        </Grid>
+    </DockPanel>
+</v:DocumentView>
